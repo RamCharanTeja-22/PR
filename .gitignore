@@ -1,0 +1,15 @@
+target/
+*.class
+*.log
+*.jar
+!maven-wrapper.jar
+.mvn/
+mvn*
+
+*.iml
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store

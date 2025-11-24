@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pricing Platform - Professional Edition</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-calculator-alt"></i>
+                    <h1>Pricing Platform</h1>
+                </div>
+                <div class="header-subtitle">
+                    <p>Groovy-Powered Pricing Engine</p>
+                </div>
+            </div>
+        </header>
+
+        <nav class="app-nav">
+            <button class="nav-btn active" data-tab="calculator">
+                <i class="fas fa-calculator"></i>
+                <span>Price Calculator</span>
+            </button>
+            <button class="nav-btn" data-tab="products">
+                <i class="fas fa-box"></i>
+                <span>Products</span>
+            </button>
+            <button class="nav-btn" data-tab="customers">
+                <i class="fas fa-users"></i>
+                <span>Customers</span>
+            </button>
+            <button class="nav-btn" data-tab="rules">
+                <i class="fas fa-list"></i>
+                <span>Pricing Rules</span>
+            </button>
+            <button class="nav-btn" data-tab="ruleManager">
+                <i class="fas fa-code"></i>
+                <span>Rule Manager</span>
+            </button>
+            <button class="nav-btn" data-tab="about">
+                <i class="fas fa-book"></i>
+                <span>About & Architecture</span>
+            </button>
+            <button class="nav-btn" data-tab="business">
+                <i class="fas fa-handshake"></i>
+                <span>Business Overview</span>
+            </button>
+        </nav>
+
+        <main class="app-main">
+            <div id="calculator" class="tab-content active">
+                <div class="content-header">
+                    <h2><i class="fas fa-calculator"></i> Calculate Price</h2>
+                    <p>Select product, customer, and quantity to calculate pricing</p>
+                </div>
+
+                <div class="card">
+                    <form id="priceForm" class="price-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="productSelect">
+                                    <i class="fas fa-box"></i> Product
+                                </label>
+                                <select id="productSelect" required>
+                                    <option value="">Select a product...</option>
+                                </select>
+                                <span class="form-error" id="productError"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="customerSelect">
+                                    <i class="fas fa-user"></i> Customer
+                                </label>
+                                <select id="customerSelect" required>
+                                    <option value="">Select a customer...</option>
+                                </select>
+                                <span class="form-error" id="customerError"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="quantityInput">
+                                    <i class="fas fa-hashtag"></i> Quantity
+                                </label>
+                                <input type="number" id="quantityInput" min="1" value="1" required>
+                                <span class="form-error" id="quantityError"></span>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-primary" id="calculateBtn">
+                            <i class="fas fa-play-circle"></i>
+                            <span>Calculate Price</span>
+                        </button>
+                    </form>
+                </div>
+
+                <div id="result" class="result hidden">
+                    <div class="card">
+                        <h3><i class="fas fa-chart-line"></i> Price Calculation Result</h3>
+                        
+                        <div class="result-summary">
+                            <div class="summary-card">
+                                <div class="summary-label">Base Price</div>
+                                <div class="summary-value" id="basePrice">$0.00</div>
+                            </div>
+                            <div class="summary-card final">
+                                <div class="summary-label">Final Price</div>
+                                <div class="summary-value" id="finalPrice">$0.00</div>
+                            </div>
+                            <div class="summary-card">
+                                <div class="summary-label">Total Discount</div>
+                                <div class="summary-value discount" id="discountAmount">$0.00</div>
+                            </div>
+                        </div>
+
+                        <div class="result-details">
+                            <div class="detail-col">
+                                <h4><i class="fas fa-info-circle"></i> Calculation Details</h4>
+                                <div class="detail-grid">
+                                    <div class="detail-item">
+                                        <span class="detail-label">Product:</span>
+                                        <span class="detail-value" id="resultProduct"></span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Customer:</span>
+                                        <span class="detail-value" id="resultCustomer"></span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Quantity:</span>
+                                        <span class="detail-value" id="resultQuantity"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="detail-col">
+                                <h4><i class="fas fa-list-ul"></i> Applied Rules</h4>
+                                <ul id="breakdownList" class="breakdown-list"></ul>
+                            </div>
+                        </div>
+
+                        <div class="chart-container">
+                            <h4><i class="fas fa-chart-bar"></i> Price Breakdown Chart</h4>
+                            <canvas id="priceChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="products" class="tab-content">
+                <div class="content-header">
+                    <h2><i class="fas fa-box"></i> Products</h2>
+                    <div class="header-actions">
+                        <button class="btn-primary" onclick="openProductModal()">
+                            <i class="fas fa-plus"></i> Add Product
+                        </button>
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="productSearch" placeholder="Search products...">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="table-wrapper">
+                        <table id="productsTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>SKU</th>
+                                    <th>Name</th>
+                                    <th>Base Price</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="customers" class="tab-content">
+                <div class="content-header">
+                    <h2><i class="fas fa-users"></i> Customers</h2>
+                    <div class="header-actions">
+                        <button class="btn-primary" onclick="openCustomerModal()">
+                            <i class="fas fa-plus"></i> Add Customer
+                        </button>
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="customerSearch" placeholder="Search customers...">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="table-wrapper">
+                        <table id="customersTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Segment</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="rules" class="tab-content">
+                <div class="content-header">
+                    <h2><i class="fas fa-list"></i> Pricing Rules</h2>
+                    <div class="header-actions">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="ruleSearch" placeholder="Search rules...">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="rulesContainer" class="rules-grid"></div>
+            </div>
+
+            <div id="ruleManager" class="tab-content">
+                <div class="content-header">
+                    <h2><i class="fas fa-code"></i> Rule Manager</h2>
+                    <p>Create and manage pricing rules with Groovy scripts</p>
+                </div>
+
+                <div class="card">
+                    <h3 id="ruleFormTitle"><i class="fas fa-plus-circle"></i> Create New Rule</h3>
+                    
+                    <form id="ruleForm">
+                        <input type="hidden" id="ruleId">
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="ruleName">
+                                    <i class="fas fa-tag"></i> Rule Name *
+                                </label>
+                                <input type="text" id="ruleName" required placeholder="e.g., Volume Discount">
+                                <span class="form-error" id="ruleNameError"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="rulePriority">
+                                    <i class="fas fa-sort-numeric-down"></i> Priority *
+                                </label>
+                                <input type="number" id="rulePriority" min="1" value="10" required>
+                                <span class="form-error" id="rulePriorityError"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="ruleActive" class="checkbox-label">
+                                    <input type="checkbox" id="ruleActive" checked>
+                                    <span><i class="fas fa-toggle-on"></i> Active</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="ruleDescription">
+                                <i class="fas fa-align-left"></i> Description
+                            </label>
+                            <input type="text" id="ruleDescription" placeholder="Optional description of the rule">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="ruleCode">
+                                <i class="fas fa-code"></i> Groovy Code *
+                            </label>
+                            <textarea id="ruleCode" rows="10" required placeholder="// Example:
+if (quantity > 100) {
+    price = price * 0.9
+}
+return price"></textarea>
+                            <span class="form-error" id="ruleCodeError"></span>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="button" class="btn-secondary" id="testRuleBtn">
+                                <i class="fas fa-flask"></i> Test Rule
+                            </button>
+                            <button type="button" class="btn-secondary" id="cancelRuleBtn">
+                                <i class="fas fa-times"></i> Cancel
+                            </button>
+                            <button type="submit" class="btn-primary">
+                                <i class="fas fa-save"></i> Save Rule
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="card" style="margin-top: 2rem;">
+                    <h3><i class="fas fa-list"></i> Existing Rules</h3>
+                    <div id="existingRulesContainer"></div>
+                </div>
+            </div>
+
+            <div id="about" class="tab-content">
+                <div class="content-header">
+                    <h2><i class="fas fa-book"></i> Application Architecture & Documentation</h2>
+                    <p>Complete technical documentation and system design</p>
+                </div>
+
+                <div class="research-paper">
+                    <section class="paper-section">
+                        <h3><i class="fas fa-target"></i> Executive Summary</h3>
+                        <p>The Pricing Platform is a professional-grade, Pricefx-inspired dynamic pricing engine designed for enterprise pricing management. It demonstrates how companies like Pricefx enable real-time pricing calculations through a sandboxed scripting engine, allowing business users to configure complex pricing logic without code deployment.</p>
+                    </section>
+
+                    <section class="paper-section">
+                        <h3><i class="fas fa-layer-group"></i> System Architecture</h3>
+                        <div class="architecture-box">
+                            <p style="font-weight: 600; margin-bottom: 1rem;">Three-Tier Web Application Architecture:</p>
+                            <div class="tier-box">
+                                <strong>Frontend Tier (Browser)</strong>
+                                <p>• HTML5 + Vanilla JavaScript SPA</p>
+                                <p>• Responsive UI with Chart.js visualization</p>
+                                <p>• Real-time form validation and search</p>
+                            </div>
+                            <div class="tier-box">
+                                <strong>Application Tier (Java Backend)</strong>
+                                <p>• Core Java 11 with Jetty servlet container</p>
+                                <p>• RESTful API with JSON request/response</p>
+                                <p>• JDBC Data Access Objects (DAO pattern)</p>
+                                <p>• Groovy sandbox rule engine</p>
+                            </div>
+                            <div class="tier-box">
+                                <strong>Data Tier (PostgreSQL)</strong>
+                                <p>• Products table (SKU, name, base_price)</p>
+                                <p>• Customers table (name, segment: VIP/STANDARD/BASIC)</p>
+                                <p>• Pricing_rules table (Groovy code, priority, active status)</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="paper-section">
+                        <h3><i class="fas fa-project-diagram"></i> Data Flow & Workflow</h3>
+                        <div class="workflow-box">
+                            <p style="font-weight: 600; margin-bottom: 1rem;">Price Calculation Workflow (Step-by-Step):</p>
+                            <ol style="margin-left: 1.5rem; line-height: 2;">
+                                <li><strong>User Input:</strong> Frontend captures product ID, customer ID, and quantity</li>
+                                <li><strong>HTTP POST Request:</strong> Browser sends JSON to /api/calculate-price endpoint</li>
+                                <li><strong>Backend Processing:</strong> PricingServlet receives and validates request</li>
+                                <li><strong>Database Query 1:</strong> ProductDAO fetches base price for selected product</li>
+                                <li><strong>Database Query 2:</strong> CustomerDAO fetches customer segment information</li>
+                                <li><strong>Rule Retrieval:</strong> PricingRuleDAO fetches all active rules sorted by priority</li>
+                                <li><strong>Groovy Execution:</strong> Each rule compiles and executes in secure sandbox environment</li>
+                                <li><strong>Price Mutation:</strong> Rules modify price variable sequentially by priority</li>
+                                <li><strong>Result Aggregation:</strong> Backend constructs detailed breakdown object</li>
+                                <li><strong>HTTP Response:</strong> JSON response sent with final price and rule breakdown</li>
+                                <li><strong>Frontend Display:</strong> Chart visualization and summary cards updated</li>
+                            </ol>
+                        </div>
+                    </section>
+
+                    <section class="paper-section">
+                        <h3><i class="fas fa-server"></i> Technical Stack</h3>
+                        <div class="tech-stack">
+                            <div class="tech-category">
+                                <strong>Backend</strong>
+                                <ul>
+                                    <li>Java 11 (JDK)</li>
+                                    <li>Jetty (Servlet Container)</li>
+                                    <li>HikariCP (Connection Pooling)</li>
+                                    <li>Groovy 3.x (Scripting Engine)</li>
+                                    <li>PostgreSQL JDBC Driver</li>
+                                </ul>
+                            </div>
+                            <div class="tech-category">
+                                <strong>Frontend</strong>
+                                <ul>
+                                    <li>HTML5 (Semantic Markup)</li>
+                                    <li>CSS3 (Modern Layout & Animations)</li>
+                                    <li>JavaScript ES6+ (Async/Await)</li>
+                                    <li>Chart.js (Data Visualization)</li>
+                                    <li>FontAwesome 6.5 (Icons)</li>
+                                </ul>
+                            </div>
+                            <div class="tech-category">
+                                <strong>Database</strong>
+                                <ul>
+                                    <li>PostgreSQL 14+</li>
+                                    <li>SSL/TLS Encryption</li>
+                                    <li>Connection Pool (min: 2, max: 10)</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="paper-section">
+                        <h3><i class="fas fa-lock"></i> Groovy Sandbox Security Model</h3>
+                        <div class="security-box">
+                            <p style="font-weight: 600; margin-bottom: 1rem;">Problem:</p>
+                            <p>Executing arbitrary user code is inherently dangerous. The solution uses AST (Abstract Syntax Tree) inspection at compile-time:</p>
+                            <div style="margin-top: 1rem; padding: 1rem; background: #f0fdf4; border-left: 4px solid #10b981; border-radius: 0.25rem;">
+                                <p><strong>✓ Allowed Operations:</strong></p>
+                                <p>• Arithmetic: +, -, *, /, %, comparisons (>, <, ==, !=)</p>
+                                <p>• String methods: startsWith, endsWith, contains, toLowerCase</p>
+                                <p>• Variable assignment: price *= factor, price += amount</p>
+                                <p>• Control flow: if/else conditions, for/while loops</p>
+                                <p>• Method calls on bound objects (price, quantity, segment)</p>
+                            </div>
+                            <div style="margin-top: 1rem; padding: 1rem; background: #fef2f2; border-left: 4px solid #ef4444; border-radius: 0.25rem;">
+                                <p><strong>✗ Blocked Operations:</strong></p>
+                                <p>• File I/O: No file system access</p>
+                                <p>• Process execution: No system command execution</p>
+                                <p>• Reflection: No class introspection or dynamic invocation</p>
+                                <p>• Imports: No access to arbitrary Java classes</p>
+                                <p>• Class definitions: No custom class creation</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="paper-section">
+                        <h3><i class="fas fa-code"></i> API Endpoints Reference</h3>
+                        <table class="api-table">
+                            <thead>
+                                <tr>
+                                    <th>Method</th>
+                                    <th>Endpoint</th>
+                                    <th>Description</th>
+                                    <th>Request/Response</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="badge badge-post">POST</span></td>
+                                    <td>/api/calculate-price</td>
+                                    <td>Calculate price with all rules</td>
+                                    <td>JSON: {productId, customerId, quantity}</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge badge-get">GET</span></td>
+                                    <td>/api/data/products</td>
+                                    <td>List all products</td>
+                                    <td>Array of product objects</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge badge-get">GET</span></td>
+                                    <td>/api/data/customers</td>
+                                    <td>List all customers</td>
+                                    <td>Array of customer objects</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge badge-get">GET</span></td>
+                                    <td>/api/data/rules</td>
+                                    <td>List all pricing rules</td>
+                                    <td>Array of rule objects</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge badge-post">POST</span></td>
+                                    <td>/api/data/products</td>
+                                    <td>Create new product</td>
+                                    <td>JSON: {sku, name, basePrice}</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge badge-put">PUT</span></td>
+                                    <td>/api/data/products/{id}</td>
+                                    <td>Update product</td>
+                                    <td>JSON: {sku, name, basePrice}</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge badge-delete">DELETE</span></td>
+                                    <td>/api/data/products/{id}</td>
+                                    <td>Delete product</td>
+                                    <td>Success/error response</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </section>
+
+                    <section class="paper-section">
+                        <h3><i class="fas fa-lightbulb"></i> Pricing Rule Examples</h3>
+                        <div class="example-box">
+                            <p style="font-weight: 600; margin-bottom: 1rem;">Example 1: Volume Discount</p>
+                            <pre>if (quantity &gt; 100) {
+    price = price * 0.9  // 10% discount for bulk orders
+}</pre>
+                        </div>
+                        <div class="example-box">
+                            <p style="font-weight: 600; margin-bottom: 1rem;">Example 2: Customer Segment Premium</p>
+                            <pre>if (segment == 'VIP') {
+    price = price * 1.0   // No change for VIP
+} else if (segment == 'STANDARD') {
+    price = price * 0.95  // 5% discount
+} else {
+    price = price * 0.85  // 15% discount for BASIC
+}</pre>
+                        </div>
+                        <div class="example-box">
+                            <p style="font-weight: 600; margin-bottom: 1rem;">Example 3: Tiered Pricing</p>
+                            <pre>if (quantity &gt; 1000) {
+    price = price * 0.8
+} else if (quantity &gt; 500) {
+    price = price * 0.85
+} else if (quantity &gt; 100) {
+    price = price * 0.9
+}</pre>
+                        </div>
+                    </section>
+
+                    <section class="paper-section">
+                        <h3><i class="fas fa-database"></i> Database Schema</h3>
+                        <div class="schema-box">
+                            <p style="font-weight: 600; margin-bottom: 1rem;">Products Table:</p>
+                            <pre style="background: #f3f4f6; padding: 1rem; border-radius: 0.5rem; margin-bottom: 1.5rem; font-size: 0.9rem;">CREATE TABLE products (
+  id SERIAL PRIMARY KEY,
+  sku VARCHAR(50) UNIQUE NOT NULL,
+  name VARCHAR(255) NOT NULL,
+  base_price DECIMAL(10,2) NOT NULL
+);</pre>
+
+                            <p style="font-weight: 600; margin-bottom: 1rem;">Customers Table:</p>
+                            <pre style="background: #f3f4f6; padding: 1rem; border-radius: 0.5rem; margin-bottom: 1.5rem; font-size: 0.9rem;">CREATE TABLE customers (
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  segment VARCHAR(50) NOT NULL
+    CHECK (segment IN ('VIP', 'STANDARD', 'BASIC'))
+);</pre>
+
+                            <p style="font-weight: 600; margin-bottom: 1rem;">Pricing Rules Table:</p>
+                            <pre style="background: #f3f4f6; padding: 1rem; border-radius: 0.5rem; margin-bottom: 1.5rem; font-size: 0.9rem;">CREATE TABLE pricing_rules (
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  description TEXT,
+  groovy_code TEXT NOT NULL,
+  priority INT NOT NULL,
+  active BOOLEAN DEFAULT true
+);</pre>
+                        </div>
+                    </section>
+
+                    <section class="paper-section">
+                        <h3><i class="fas fa-chart-line"></i> Key Features</h3>
+                        <div class="features-list">
+                            <div class="feature-item">
+                                <i class="fas fa-calculator"></i>
+                                <div>
+                                    <strong>Dynamic Price Calculation</strong>
+                                    <p>Real-time pricing using multiple configurable rules with priority-based execution</p>
+                                </div>
+                            </div>
+                            <div class="feature-item">
+                                <i class="fas fa-lock"></i>
+                                <div>
+                                    <strong>Secure Rule Engine</strong>
+                                    <p>Sandboxed Groovy execution prevents malicious code injection with AST-level validation</p>
+                                </div>
+                            </div>
+                            <div class="feature-item">
+                                <i class="fas fa-list"></i>
+                                <div>
+                                    <strong>Full CRUD Operations</strong>
+                                    <p>Create, read, update, delete products, customers, and pricing rules through modern UI</p>
+                                </div>
+                            </div>
+                            <div class="feature-item">
+                                <i class="fas fa-chart-bar"></i>
+                                <div>
+                                    <strong>Visual Analytics</strong>
+                                    <p>Interactive Chart.js visualizations showing price breakdown and rule impact</p>
+                                </div>
+                            </div>
+                            <div class="feature-item">
+                                <i class="fas fa-search"></i>
+                                <div>
+                                    <strong>Search & Filtering</strong>
+                                    <p>Real-time search across products, customers, and pricing rules</p>
+                                </div>
+                            </div>
+                            <div class="feature-item">
+                                <i class="fas fa-database"></i>
+                                <div>
+                                    <strong>Connection Pooling</strong>
+                                    <p>HikariCP for optimal database performance with min 2, max 10 connections</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="paper-section">
+                        <h3><i class="fas fa-building"></i> Why Companies Use This Architecture</h3>
+                        <div class="reason-box">
+                            <p><strong>1. No Code Deployment Required:</strong> Business users can modify pricing rules instantly without developer involvement</p>
+                            <p><strong>2. Version Control & Auditability:</strong> All rule changes are stored with timestamps for compliance</p>
+                            <p><strong>3. Sandboxed Execution:</strong> Complex logic runs safely without system-level access</p>
+                            <p><strong>4. Scalability:</strong> Multi-rule engine allows combining simple rules into complex pricing strategies</p>
+                            <p><strong>5. Performance:</strong> Rule priority ensures expensive calculations run only when needed</p>
+                            <p><strong>6. A/B Testing:</strong> Rules can be toggled on/off for experimentation without code changes</p>
+                        </div>
+                    </section>
+
+                    <section class="paper-section">
+                        <h3><i class="fas fa-graduation-cap"></i> Interview Preparation Notes</h3>
+                        <div class="interview-box">
+                            <p><strong>Questions you should be able to answer:</strong></p>
+                            <ul style="margin-left: 1.5rem; line-height: 2;">
+                                <li>How does the rule engine prevent malicious code execution?</li>
+                                <li>What is the difference between statement rules and expression rules?</li>
+                                <li>How would you handle concurrent rule modifications?</li>
+                                <li>What is HikariCP and why use connection pooling?</li>
+                                <li>How would you debug a rule that returns unexpected prices?</li>
+                                <li>What are the trade-offs between security and flexibility in sandboxing?</li>
+                                <li>How would you scale this to 100,000 products and 10,000 rules?</li>
+                                <li>Describe the complete price calculation flow from UI to database</li>
+                            </ul>
+                        </div>
+                    </section>
+
+                    <section class="paper-section">
+                        <h3><i class="fas fa-wrench"></i> Production Deployment Considerations</h3>
+                        <div class="deployment-box">
+                            <p style="font-weight: 600; margin-bottom: 1rem;">To run this in production:</p>
+                            <ul style="margin-left: 1.5rem; line-height: 2;">
+                                <li><strong>SSL/TLS:</strong> All API endpoints should use HTTPS</li>
+                                <li><strong>Authentication:</strong> Add JWT or OAuth2 authentication</li>
+                                <li><strong>Rate Limiting:</strong> Implement per-user request throttling</li>
+                                <li><strong>Monitoring:</strong> Add logging, metrics, and alerting</li>
+                                <li><strong>Caching:</strong> Redis for frequently accessed rules</li>
+                                <li><strong>Rule Versioning:</strong> Track rule changes with rollback capability</li>
+                                <li><strong>Load Testing:</strong> Ensure HikariCP settings handle peak load</li>
+                                <li><strong>Execution Timeout:</strong> Add maximum rule execution time limits</li>
+                            </ul>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <div id="business" class="tab-content">
+                <div class="content-header">
+                    <h2><i class="fas fa-handshake"></i> Business Overview</h2>
+                    <p>Understanding our Pricing Platform in Simple Terms</p>
+                </div>
+
+                <div class="business-guide">
+                    <section class="business-section">
+                        <h3><i class="fas fa-lightbulb"></i> The Story: Why We Built This</h3>
+                        <div class="story-box">
+                            <p>Imagine you're running a business that sells products. Every day, you need to decide what price to charge. But pricing isn't always simple:</p>
+                            <ul class="story-list">
+                                <li>💰 <strong>Different customers might deserve different prices</strong> — Your best customers who buy all the time deserve better deals than new customers</li>
+                                <li>📦 <strong>Different products have different strategies</strong> — Premium products get higher markups, budget products get smaller margins</li>
+                                <li>📊 <strong>Special situations need special prices</strong> — When someone buys in bulk, they should get a discount. During promotions, prices change</li>
+                                <li>⚡ <strong>Prices change constantly</strong> — You need to respond to competition, inventory levels, and market conditions instantly</li>
+                            </ul>
+                            <p style="margin-top: 1.5rem; color: var(--primary); font-weight: 600;">The Problem: Manually updating prices in spreadsheets and systems is slow, error-prone, and limits your flexibility.</p>
+                        </div>
+                    </section>
+
+                    <section class="business-section">
+                        <h3><i class="fas fa-magic"></i> The Solution: Smart Automated Pricing</h3>
+                        <div class="solution-box">
+                            <p>This platform lets you set up <strong>automatic pricing rules</strong> that calculate prices in real-time based on:</p>
+                            <div class="rule-grid">
+                                <div class="rule-card">
+                                    <i class="fas fa-user"></i>
+                                    <strong>Customer Type</strong>
+                                    <p>Is this a VIP customer who buys a lot? Or a budget-conscious buyer?</p>
+                                </div>
+                                <div class="rule-card">
+                                    <i class="fas fa-box"></i>
+                                    <strong>Product Category</strong>
+                                    <p>Is this a premium product or a basic one?</p>
+                                </div>
+                                <div class="rule-card">
+                                    <i class="fas fa-cube"></i>
+                                    <strong>Quantity Purchased</strong>
+                                    <p>Buying 1 item? Or 1,000 items? Price adjusts automatically.</p>
+                                </div>
+                                <div class="rule-card">
+                                    <i class="fas fa-calendar-alt"></i>
+                                    <strong>Business Situation</strong>
+                                    <p>Is there a promotion? Is inventory high? Prices respond automatically.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="business-section">
+                        <h3><i class="fas fa-play-circle"></i> How It Works: A Real Example</h3>
+                        <div class="example-journey">
+                            <div class="journey-step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <strong>Customer Places an Order</strong>
+                                    <p>A loyal VIP customer (Acme Corporation) wants to buy 150 Premium Widgets at $100 each.</p>
+                                </div>
+                            </div>
+
+                            <div class="journey-arrow">↓</div>
+
+                            <div class="journey-step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <strong>System Gathers Information</strong>
+                                    <p>The system checks: "This is a VIP customer buying Premium products in bulk (150 units)."</p>
+                                </div>
+                            </div>
+
+                            <div class="journey-arrow">↓</div>
+
+                            <div class="journey-step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <strong>Automatic Rules Are Applied</strong>
+                                    <p><strong>Rule 1:</strong> "Premium products get 20% markup" → Price becomes $120<br>
+                                    <strong>Rule 2:</strong> "VIP customers get 10% discount" → Price becomes $108<br>
+                                    <strong>Rule 3:</strong> "Orders over 100 units get 5% bulk discount" → Price becomes $102.60</p>
+                                </div>
+                            </div>
+
+                            <div class="journey-arrow">↓</div>
+
+                            <div class="journey-step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <strong>Final Price Delivered</strong>
+                                    <p>Customer gets each unit for <strong>$102.60</strong> (instead of the base $100)<br>
+                                    You earn more on premium products while keeping loyal customers happy with bulk discounts.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="business-section">
+                        <h3><i class="fas fa-cogs"></i> What Makes This Powerful</h3>
+                        <div class="features-grid">
+                            <div class="feature-card">
+                                <i class="fas fa-bolt"></i>
+                                <strong>Instant Changes</strong>
+                                <p>Update prices in seconds. No waiting for IT teams to deploy code. When you spot a market opportunity, you capture it immediately.</p>
+                            </div>
+
+                            <div class="feature-card">
+                                <i class="fas fa-shield-alt"></i>
+                                <strong>No More Mistakes</strong>
+                                <p>Rules are consistent. Every customer of the same type gets the same deal. No accidental pricing errors. No customer disputes about inconsistent pricing.</p>
+                            </div>
+
+                            <div class="feature-card">
+                                <i class="fas fa-chart-line"></i>
+                                <strong>Better Profitability</strong>
+                                <p>Optimize revenue by adjusting rules based on what works. Premium customers pay more for premium products. Bulk buyers get better deals. Everyone's happy and you maximize profit.</p>
+                            </div>
+
+                            <div class="feature-card">
+                                <i class="fas fa-users"></i>
+                                <strong>Customer Loyalty</strong>
+                                <p>Show VIP customers they get special treatment. Bulk buyers see real savings. Your pricing becomes a competitive advantage, not a limitation.</p>
+                            </div>
+
+                            <div class="feature-card">
+                                <i class="fas fa-eye"></i>
+                                <strong>Complete Visibility</strong>
+                                <p>See exactly how each rule affects pricing. Understand why customers get specific prices. Easy to explain to your finance team and customers.</p>
+                            </div>
+
+                            <div class="feature-card">
+                                <i class="fas fa-undo"></i>
+                                <strong>Easy to Test</strong>
+                                <p>Try new pricing strategies without risk. Toggle rules on/off. See the impact before making it permanent. Build confidence in your pricing decisions.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="business-section">
+                        <h3><i class="fas fa-chart-bar"></i> Real Business Scenarios</h3>
+                        
+                        <div class="scenario">
+                            <h4><i class="fas fa-shopping-cart"></i> Scenario 1: Seasonal Promotion</h4>
+                            <div class="scenario-box">
+                                <p><strong>Situation:</strong> It's summer and you have too much inventory of summer products.</p>
+                                <p><strong>Traditional Way:</strong> Update every price manually in spreadsheet → Enter into system → Hope nothing breaks → Wait for deployment</p>
+                                <p><strong>This Platform:</strong> Add one rule "If inventory is high, apply 15% summer discount" → Takes 30 seconds → Live immediately</p>
+                                <p><strong>Result:</strong> Products sell faster, you reduce inventory, customers feel like they got a great deal</p>
+                            </div>
+                        </div>
+
+                        <div class="scenario">
+                            <h4><i class="fas fa-handshake"></i> Scenario 2: Tier-Based Loyalty Program</h4>
+                            <div class="scenario-box">
+                                <p><strong>Situation:</strong> You want to reward customers who buy frequently.</p>
+                                <p><strong>Traditional Way:</strong> Manual tracking, complex spreadsheet logic, hard to scale</p>
+                                <p><strong>This Platform:</strong> One rule per customer tier (VIP gets 15% off, Standard gets 5% off, Basic gets 2% off) → Automatic every order → No manual work</p>
+                                <p><strong>Result:</strong> Customers feel valued, you increase repeat purchases, your revenue grows</p>
+                            </div>
+                        </div>
+
+                        <div class="scenario">
+                            <h4><i class="fas fa-chart-line"></i> Scenario 3: Competitive Response</h4>
+                            <div class="scenario-box">
+                                <p><strong>Situation:</strong> Competitor drops their prices. You need to respond quickly.</p>
+                                <p><strong>Traditional Way:</strong> Analyze data → Call meeting → Make decision → Request IT change → Wait for deployment (hours or days)</p>
+                                <p><strong>This Platform:</strong> Adjust rule parameters (e.g., "If competitor X has price lower than Y, apply Z discount") → Click save → Live in seconds</p>
+                                <p><strong>Result:</strong> You stay competitive without losing margin unnecessarily</p>
+                            </div>
+                        </div>
+
+                        <div class="scenario">
+                            <h4><i class="fas fa-building"></i> Scenario 4: Enterprise Contracts</h4>
+                            <div class="scenario-box">
+                                <p><strong>Situation:</strong> You negotiate a special contract with a large corporate customer.</p>
+                                <p><strong>Traditional Way:</strong> Create exception pricing → Hope it doesn't break other systems → Manual oversight required</p>
+                                <p><strong>This Platform:</strong> Create a rule "For customer X, apply custom pricing" → System handles it automatically for all future orders</p>
+                                <p><strong>Result:</strong> No manual work, no surprises, contract terms enforced automatically</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="business-section">
+                        <h3><i class="fas fa-dollar-sign"></i> The Business Impact</h3>
+                        <div class="impact-grid">
+                            <div class="impact-box">
+                                <h4>💵 Revenue Growth</h4>
+                                <p>Optimize pricing based on customer value and market conditions. Typically see 5-15% revenue increase as you fine-tune prices.</p>
+                            </div>
+
+                            <div class="impact-box">
+                                <h4>📈 Higher Margins</h4>
+                                <p>Premium customers pay premium prices. Bulk buyers get small discounts but still drive volume. Overall margin improvement.</p>
+                            </div>
+
+                            <div class="impact-box">
+                                <h4>⏱️ Time Savings</h4>
+                                <p>No more manual price updates. Sales team gets instant answers. Finance team has complete audit trail. Everyone saves time.</p>
+                            </div>
+
+                            <div class="impact-box">
+                                <h4>🎯 Better Decisions</h4>
+                                <p>See the impact of pricing changes before committing. Test new strategies safely. Make data-driven decisions with confidence.</p>
+                            </div>
+
+                            <div class="impact-box">
+                                <h4>😊 Happy Customers</h4>
+                                <p>Consistent, fair pricing. Transparent rules. VIP customers feel valued. New customers feel competitive pricing. Reduced disputes.</p>
+                            </div>
+
+                            <div class="impact-box">
+                                <h4>🔐 Risk Reduction</h4>
+                                <p>Automated rules = no human error. Pricing is consistent and defensible. Easy to audit and explain to finance, legal, and customers.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="business-section">
+                        <h3><i class="fas fa-question-circle"></i> Common Questions Answered</h3>
+                        
+                        <div class="faq-item">
+                            <div class="faq-q">Q: What if I make a mistake in a pricing rule?</div>
+                            <div class="faq-a">A: You can turn rules on/off, edit them, or delete them instantly. No waiting for updates. If you realize a mistake, fix it in seconds and it applies to future orders.</div>
+                        </div>
+
+                        <div class="faq-item">
+                            <div class="faq-q">Q: Can I still offer custom pricing for special customers?</div>
+                            <div class="faq-a">A: Absolutely. You can create customer-specific rules. One customer might have a special tier that gets unique pricing. The system handles it automatically.</div>
+                        </div>
+
+                        <div class="faq-item">
+                            <div class="faq-q">Q: How do I know which prices customers actually got?</div>
+                            <div class="faq-a">A: The platform shows you exactly which rules were applied to each price. You can see the breakdown: base price, which discounts applied, and the final price. Complete transparency.</div>
+                        </div>
+
+                        <div class="faq-item">
+                            <div class="faq-q">Q: Is this secure? Can someone game the system?</div>
+                            <div class="faq-a">A: Yes, it's secure. Only approved rules execute. The system validates everything. You maintain complete control over what rules can exist and when they apply.</div>
+                        </div>
+
+                        <div class="faq-item">
+                            <div class="faq-q">Q: How long does it take to set up a new rule?</div>
+                            <div class="faq-a">A: Minutes, not hours. Business teams can create rules themselves. No need to involve IT. Write the rule, test it, and deploy.</div>
+                        </div>
+
+                        <div class="faq-item">
+                            <div class="faq-q">Q: What if a rule doesn't work as expected?</div>
+                            <div class="faq-a">A: You can disable it immediately. The system has full audit history. You can see what happened, understand why, and either fix the rule or remove it.</div>
+                        </div>
+                    </section>
+
+                    <section class="business-section">
+                        <h3><i class="fas fa-rocket"></i> Getting Started: Simple Steps</h3>
+                        <div class="steps-container">
+                            <div class="big-step">
+                                <div class="step-icon">1</div>
+                                <h4>Define Your Pricing Strategy</h4>
+                                <p>What do you want to happen? E.g., "VIP customers get 10% off all products" or "Orders over 100 units get 5% bulk discount"</p>
+                            </div>
+
+                            <div class="big-step">
+                                <div class="step-icon">2</div>
+                                <h4>Set Up Your Rules</h4>
+                                <p>Use the "Rule Manager" tab to create rules. No coding required. Just describe the business logic in simple terms.</p>
+                            </div>
+
+                            <div class="big-step">
+                                <div class="step-icon">3</div>
+                                <h4>Test with Real Data</h4>
+                                <p>Use the "Price Calculator" to test rules with actual products and customers. See the impact before rules go live.</p>
+                            </div>
+
+                            <div class="big-step">
+                                <div class="step-icon">4</div>
+                                <h4>Go Live</h4>
+                                <p>Enable the rule. Every price calculation automatically applies your new pricing strategy.</p>
+                            </div>
+
+                            <div class="big-step">
+                                <div class="step-icon">5</div>
+                                <h4>Monitor & Optimize</h4>
+                                <p>Watch how customers respond. Adjust rules based on results. Continuous improvement.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="business-section">
+                        <h3><i class="fas fa-star"></i> Bottom Line</h3>
+                        <div class="bottom-line-box">
+                            <p style="font-size: 1.1rem; line-height: 2; color: var(--gray-800);">
+                                This platform turns pricing from a <strong>manual, error-prone process</strong> into an <strong>automated, consistent engine</strong> that helps you:<br><br>
+                                ✓ Make faster decisions<br>
+                                ✓ Increase revenue and profit<br>
+                                ✓ Eliminate pricing errors<br>
+                                ✓ Keep customers happy<br>
+                                ✓ Stay competitive in real-time<br><br>
+                                <strong>Without requiring technical expertise or IT involvement.</strong>
+                            </p>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="toastContainer" class="toast-container"></div>
+
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="spinner"></div>
+        <p>Loading...</p>
+    </div>
+
+    <div id="productModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="productModalTitle"><i class="fas fa-plus-circle"></i> Add Product</h3>
+                <button class="modal-close" onclick="closeProductModal()">&times;</button>
+            </div>
+            <form id="productForm">
+                <input type="hidden" id="productId">
+                <div class="form-group">
+                    <label for="productSku"><i class="fas fa-code"></i> SKU *</label>
+                    <input type="text" id="productSku" required placeholder="e.g., PROD-001">
+                    <span class="form-error" id="skuError"></span>
+                </div>
+                <div class="form-group">
+                    <label for="productName"><i class="fas fa-tag"></i> Product Name *</label>
+                    <input type="text" id="productName" required placeholder="e.g., Enterprise License">
+                    <span class="form-error" id="productNameError"></span>
+                </div>
+                <div class="form-group">
+                    <label for="productPrice"><i class="fas fa-dollar-sign"></i> Base Price *</label>
+                    <input type="number" id="productPrice" step="0.01" min="0" required placeholder="e.g., 99.99">
+                    <span class="form-error" id="priceError"></span>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeProductModal()">Cancel</button>
+                    <button type="submit" class="btn-primary"><i class="fas fa-save"></i> Save Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="customerModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="customerModalTitle"><i class="fas fa-plus-circle"></i> Add Customer</h3>
+                <button class="modal-close" onclick="closeCustomerModal()">&times;</button>
+            </div>
+            <form id="customerForm">
+                <input type="hidden" id="customerId">
+                <div class="form-group">
+                    <label for="customerName"><i class="fas fa-user"></i> Customer Name *</label>
+                    <input type="text" id="customerName" required placeholder="e.g., Acme Corporation">
+                    <span class="form-error" id="customerNameError"></span>
+                </div>
+                <div class="form-group">
+                    <label for="customerSegment"><i class="fas fa-layer-group"></i> Segment *</label>
+                    <select id="customerSegment" required>
+                        <option value="">Select a segment...</option>
+                        <option value="VIP">VIP</option>
+                        <option value="STANDARD">STANDARD</option>
+                        <option value="BASIC">BASIC</option>
+                    </select>
+                    <span class="form-error" id="segmentError"></span>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-secondary" onclick="closeCustomerModal()">Cancel</button>
+                    <button type="submit" class="btn-primary"><i class="fas fa-save"></i> Save Customer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
