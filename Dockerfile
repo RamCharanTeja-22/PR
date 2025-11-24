@@ -1,12 +1,12 @@
-# Stage 1: build
-FROM maven:3.8.6-openjdk-17 AS build
+# Stage 1: Build the app using Maven + Java 17
+FROM maven:3.9.6-eclipse-temurin-17 AS build
 WORKDIR /app
 COPY . .
 RUN mvn clean install -DskipTests
 
-# Stage 2: run
-FROM openjdk:17-jdk-slim
+# Stage 2: Run Jetty using Maven
+FROM maven:3.9.6-eclipse-temurin-17
 WORKDIR /app
-COPY --from=build /app/target /app/target
+COPY . .
 EXPOSE 8080
-CMD ["java", "-jar", "/app/target/pricing-platform-mvp-1.0-SNAPSHOT.jar"]
+CMD ["mvn", "jetty:run", "-Djetty.port=8080"]
